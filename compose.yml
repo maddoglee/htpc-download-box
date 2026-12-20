@@ -15,10 +15,7 @@ services:
       - 5030:5030  # Slskd Web UI
       - 5031:5031  # slskd Port 5031
       - 50300:50300 # slskd Listening Port
-    #  - 8081:8081 # sabnzbd
     #  - 8688:8688 # droppedneedle
-    #  - 9191:9191 # dispatcharr
-
     dns:
       - 9.9.9.9 # Quad9
     #  - 192.168.1.21 # Your AdGuard IP 
@@ -97,24 +94,6 @@ services:
     volumes:
       - ./config/prowlarr:/config
   
-  # autobrr:
-  #   container_name: autobrr
-  #   image: ghcr.io/autobrr/autobrr:latest
-  #   restart: unless-stopped
-  #   network_mode: "service:gluetun"
-  #   depends_on:
-  #     gluetun:
-  #       condition: service_healthy
-  #   #logging:
-  #   #  driver: json-file
-  #   #  options:
-  #   #    max-file: ${DOCKERLOGGING_MAXFILE}
-  #   #    max-size: ${DOCKERLOGGING_MAXSIZE}
-  #   user: 1000:1000
-  #   environment:
-  #     - TZ=${TZ}
-  #   volumes:
-  #     - ./config/autobrr:/config
   flaresolverr:
     container_name: flaresolverr
     image: ghcr.io/flaresolverr/flaresolverr:latest
@@ -162,20 +141,6 @@ services:
       - ${DATA}:/data
       - ${DATA}/torrents:/torrents
 
-  # lidarr:
-  #   image: lscr.io/linuxserver/lidarr:nightly
-  #   container_name: lidarr
-  #   restart: unless-stopped
-  #   ports:
-  #     - 8686:8686
-  #   environment:
-  #     - PUID=${PUID}
-  #     - PGID=${PGID}
-  #     - TZ=${TZ}
-  #   volumes:
-  #     - ./config/lidarr:/config
-  #     - ${DATA}:/data
-  #     - ${DATA}/torrents:/torrents
   bazarr:
     container_name: bazarr
     image: linuxserver/bazarr:latest
@@ -303,25 +268,7 @@ services:
       - ./config/slskd:/app:rw
       - ${DATA}:/data:rw
       - ${DATA}/media/music:/music:rw
-
-  # sabnzbd:
-  #   image: lscr.io/linuxserver/sabnzbd:latest
-  #   container_name: sabnzbd
-  #   restart: unless-stopped
-  #   network_mode: "service:gluetun"
-  #   depends_on:
-  #     gluetun:
-  #       condition: service_healthy
-  #   environment:
-  #     - PUID=${PUID}
-  #     - PGID=${PGID}
-  #     - TZ=${TZ}
-  #    # - PORT=8081     # this does nothing.. the port needs to be configured in sabnzbd.ini
-  #   volumes:
-  #     - ./config/sabnzbd:/config
-  #     - ${DATA}/usenet/incomplete:/incomplete #optional
-  #     - ${DATA}/usenet/lidarr:/downloads #optional
-   
+  
   navidrome:
     image: deluan/navidrome:latest
     container_name: navidrome
@@ -335,77 +282,3 @@ services:
     volumes:
       - ./config/navidrome:/data
       - ${DATA}/media/music:/music:ro  # Mount music folder as Read-Only
-
-  dispatcharr:
-    image: ghcr.io/dispatcharr/dispatcharr:latest
-    container_name: dispatcharr
-    restart: unless-stopped
-    #network_mode: "service:gluetun"
-    #depends_on:
-    #  gluetun:
-    #    condition: service_healthy
-    ports:
-      - 9191:9191
-    volumes:
-      - ./config/dispatcharr:/data
-    environment:
-      - DISPATCHARR_ENV=aio
-      - REDIS_HOST=localhost
-      - CELERY_BROKER_URL=redis://localhost:6379/0
-      - DISPATCHARR_LOG_LEVEL=info
-    #  - LIBVA_DRIVER_NAME=iHD   # ensure use of Intel's iHD driver
-    
-    # Process Optimization (Highly Recommended for smooth streaming)
-    #  - UWSGI_NICE_LEVEL=-5  # Gives higher priority to uWSGI/Streaming
-    #  - CELERY_NICE_LEVEL=5   # Lowers priority for heavy EPG sync tasks
-    #cap_add:
-    #  - SYS_NICE                # Required to allow UWSGI_NICE_LEVEL to go below 0
-    # Optional for hardware acceleration
-    #devices:
-    #  - /dev/dri:/dev/dri  # For Intel/AMD GPU acceleration (VA-API)
-    # Uncomment the following lines for NVIDIA GPU support
-    # NVidia GPU support (requires NVIDIA Container Toolkit)
-    #deploy:
-    #  resources:
-    #      reservations:
-    #          devices:
-    #              - driver: nvidia
-    #                count: all
-    #                capabilities: [gpu]
-    #group_add:
-    #  - "993"                   # REPLACE WITH YOUR ACTUAL HOST RENDER/VIDEO GID
-
-
- #   sportarr:
-#     image: sportarr/sportarr:latest
-#     container_name: sportarr
-#     restart: unless-stopped
-#     network_mode: host
-#     environment:
-#       - PUID=${PUID}
-#       - PGID=${PGID}
-#       - TZ=${TZ}
-#       - UMASK=022
-#     volumes:
-#       - ./config/sportarr/config:/config
-#       - ${DATA}:/data
-# #    ports:
-# #      - 1867:1867
-
-
-#  cross-seed:
-#    image: ghcr.io/cross-seed/cross-seed:6
-#    container_name: cross-seed
-#    user: 1000:1000 # this must match your torrent client (cross-seed does not support using PGID and PUID)
-#    ports:
-#      - "2468:2468"
-#    volumes:
-#      - /path/to/config/folder:/config
-#      - # You will need at least one extra volume for your media drive if using https://www.cross-seed.org/docs/tutorials/linking
-#    command: daemon
-#    restart: unless-stopped
-
-
-
-volumes:
-  dispatcharr_data:
